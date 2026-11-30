@@ -1,0 +1,33 @@
+{
+  "overall": "REVIEW REQUIRED",
+  "checks": {
+    "Dataset A has 113 MRI examinations": "PASS",
+    "Dataset B has 22 MRI examinations": "PASS",
+    "Every examination has a readable MRI and GT": "PASS",
+    "Exactly the five expected Dataset B records were removed": "PASS",
+    "All 113 original Dataset A entries remain": "PASS",
+    "No cross-cohort duplicate MRI/GT pairs remain": "PASS",
+    "No within-cohort duplicate MRI/GT pairs remain": "PASS",
+    "No MRI voxel changes among retained examinations": "PASS",
+    "No GT voxel changes among retained examinations": "PASS",
+    "No retained NIfTI header or geometry changes": "PASS",
+    "All MRI/GT pairs have valid spatial geometry": "PASS",
+    "Corrected root contains only expected release directories and files": "PASS",
+    "No unaccounted-for imaging files": "PASS",
+    "Dataset A has 281 components": "PASS",
+    "Dataset B has 40 components": "PASS",
+    "Combined component count is 321 with no duplicate pairs": "PASS",
+    "26-connectivity and no minimum component size": "PASS",
+    "Foreground conservation and independent component memberships agree": "PASS",
+    "Affine determinants and spatial units define physical voxel volumes": "PASS",
+    "Mean and sample SD use individual components with ddof=1": "PASS",
+    "NumPy and Python statistics implementations agree": "PASS",
+    "One-decimal mean and SD are available for all cohorts": "PASS",
+    "Dataset A agrees with prior mean and SD to six decimal places": "PASS",
+    "Input file inventories, sizes and modification timestamps remained stable": "PASS",
+    "All five previously identified duplicate pairs and counts reproduced in v1": "PASS",
+    "Retained table changes are limited to verified XLSX-to-CSV repairs": "PASS",
+    "v1: table formats disagree (1 findings)": "REVIEW REQUIRED",
+    "Release documentation reflects corrected cohort and lesion statistics": "PASS"
+  }
+}

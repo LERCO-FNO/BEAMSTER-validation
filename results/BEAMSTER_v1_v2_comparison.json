@@ -1,0 +1,90 @@
+{
+  "overall": "REVIEW REQUIRED",
+  "cohorts": [
+    {
+      "dataset": "Dataset_A",
+      "v1_examinations": 113,
+      "v2_examinations": 113,
+      "v1_components": 281,
+      "v2_components": 281
+    },
+    {
+      "dataset": "Dataset_B",
+      "v1_examinations": 27,
+      "v2_examinations": 22,
+      "v1_components": 54,
+      "v2_components": 40
+    },
+    {
+      "dataset": "Combined",
+      "v1_examinations": 140,
+      "v2_examinations": 135,
+      "v1_components": 335,
+      "v2_components": 321
+    }
+  ],
+  "removed": 5,
+  "added": 0,
+  "retained": 135,
+  "files": {
+    "mri": {
+      "checked": 135,
+      "voxel_equal": 135,
+      "identical_bytes": 135,
+      "header_changes": 0,
+      "interpretation_changes": 0
+    },
+    "gt": {
+      "checked": 135,
+      "voxel_equal": 135,
+      "identical_bytes": 135,
+      "header_changes": 0,
+      "interpretation_changes": 0
+    }
+  },
+  "tables": {
+    "README.txt": {
+      "removed": 0,
+      "added": 0,
+      "retained_rows_changed": 0,
+      "verified_export_repairs": 0,
+      "file_equal": false,
+      "header_equal": true
+    },
+    "Table_clinical_data.csv": {
+      "removed": 5,
+      "added": 0,
+      "retained_rows_changed": 14,
+      "verified_export_repairs": 14,
+      "file_equal": false,
+      "header_equal": true
+    },
+    "Table_clinical_data.xlsx": {
+      "removed": 5,
+      "added": 0,
+      "retained_rows_changed": 0,
+      "verified_export_repairs": 0,
+      "file_equal": false,
+      "header_equal": true
+    },
+    "image_voxel_parameters.csv": {
+      "removed": 5,
+      "added": 0,
+      "retained_rows_changed": 0,
+      "verified_export_repairs": 0,
+      "file_equal": false,
+      "header_equal": true
+    },
+    "image_voxel_parameters.xlsx": {
+      "removed": 5,
+      "added": 0,
+      "retained_rows_changed": 0,
+      "verified_export_repairs": 0,
+      "file_equal": false,
+      "header_equal": true
+    }
+  },
+  "v1_cross_duplicate_pairs": 5,
+  "v2_cross_duplicate_pairs": 0,
+  "v2_within_duplicate_pairs": 0
+}
