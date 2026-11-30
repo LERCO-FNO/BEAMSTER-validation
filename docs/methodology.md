@@ -22,10 +22,6 @@ For v1, a retained file with identical SHA-256 bytes can reuse the fully decoded
 
 The expected clinical and voxel parameter tables are examined in CSV and XLSX form. Each lists one examination per identifier. The voxel tables are checked against NIfTI shape and spacing, with allowance for up to 0.00501 mm of table rounding. The analysis compares normalized row values between encodings and releases, reviews worksheet cell types and formula or error cells, and flags nested CSV records even when a second parse recovers them. Clinical covariates are checked for representation and consistency between supplied files. This workflow does not independently verify clinical covariates against hospital data.
 
-## Source metadata screen
-
-The optional privacy command performs a pattern-based screen of text fields and readable NIfTI extensions. It reports counts of headers with path or identifier-like patterns without writing header text. This screen is a release review aid and does not establish de-identification.
-
 ## Historical scripts
 
 The original component script uses valid binary foreground, full 26-connectivity and a volume determinant for millimetre NIfTIs. It discovers masks by suffix and leaves missing MRI partners, repeated identifiers and cross-cohort duplication outside its scope. The small-lesion script summarizes earlier exports and does not independently recount masks. The prior final verifier pairs files, validates geometry, independently checks connected-component memberships and uses lesion-level sample SD. It fingerprints all masks and examines the suspected MRI pairs, but its MRI inventory relies mainly on file metadata and candidate-specific tests. The current scan decodes every v2 MRI and GT and searches all cohorts for exact voxel duplicates. Historical CSV and workbook values serve as reference material only.

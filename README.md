@@ -17,12 +17,6 @@ uv run --locked python -m beamster_validation.cli validate --dataset 'C:\data\BE
 uv run --locked python -m beamster_validation.cli compare --dataset 'C:\data\BEAMSTER-v2' --original 'C:\data\BEAMSTER-v1' --private private_results/comparison/details --public private_results/comparison/aggregate
 ```
 
-Run the separate header screen to reproduce the aggregate metadata review.
-
-```powershell
-uv run --locked python -m beamster_validation.privacy --dataset 'C:\data\BEAMSTER-v2' --output private_results/BEAMSTER_v2_metadata_screen.json
-```
-
 Both analysis commands generate the v2 statistics CSV from individual GT component volumes. The comparison also verifies the original inventory and writes aggregate and private comparison reports. The CLI exits with 0 on PASS, 1 on FAIL and 2 when review is required. A v2-only run marks checks that require v1 evidence as REVIEW REQUIRED. Review status does not prevent the CLI from saving the calculated results.
 
 The project pins Python 3.13.5 and locks dependencies in `uv.lock`. Run `uv sync --locked` from a fresh checkout to recreate `.venv`. Examination-level details belong in the ignored `private_results/` directory. Use a private location for redirected console logs because progress messages include dataset examination codes.
@@ -39,7 +33,7 @@ Components measure connected regions in the provided GT. Touching lesions can me
 
 ## Release 2 results
 
-| Cohort | MRI examinations | Lesions | Mean volume (cm?) | Sample SD (cm?) |
+| Cohort | MRI examinations | Lesions | Mean volume (cm3) | Sample SD (cm3) |
 |---|---:|---:|---:|---:|
 | Dataset A | 113 | 281 | 5.4 | 9.9 |
 | Dataset B | 22 | 40 | 0.3 | 0.5 |
@@ -50,10 +44,6 @@ Components measure connected regions in the provided GT. Touching lesions can me
 - [v1 to v2 comparison](results/BEAMSTER_v1_v2_comparison.md)
 - [v2 spreadsheet validation](results/BEAMSTER_v2_spreadsheet_validation_summary.md)
 - [v2 CSV export verification](results/BEAMSTER_v2_CSV_export_summary.md)
-- [v2 AFNI metadata audit](results/BEAMSTER_v2_AFNI_metadata_audit_summary.md)
-- [v2 metadata screen](results/BEAMSTER_v2_metadata_screen.json)
 - [Local execution and public-output audit](results/repository_audit.md)
-
-The authors reviewed the AFNI audit and chose to retain the existing metadata. The audit status remains REVIEW REQUIRED. The legacy v1 spreadsheet-format discrepancy is listed separately in the comparison checklist.
 
 The validation code is licensed under [Apache 2.0](LICENSE). The Figshare record provides the dataset license.

@@ -9,5 +9,4 @@
 - Repaired CSV exports to match the source XLSX worksheets.
 - Verified byte-identical retained MRI and GT files. No MRI volumes or GT segmentations were manually edited.
 - Updated the dataset README with the corrected metrics and validation methodology.
-- Retained the existing AFNI processing metadata following author review. The privacy audit retains its documented limitations.
 - Saved the [final validation](results/BEAMSTER_v2_validation_summary.md), [release comparison](results/BEAMSTER_v1_v2_comparison.md), and [release audit](results/repository_audit.md).
