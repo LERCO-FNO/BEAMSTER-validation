@@ -1,12 +1,12 @@
 # BEAMSTER v2 validation summary
 
-**REVIEW REQUIRED**
+**PASS**
 
-27 passed, 0 failed, 1 required review.
+27 passed, 0 failed, 0 required review.
 Examination counts do not establish unique-patient counts.
 Lesion volumes are measurements of 26-connected binary GT components. Clinical correspondence was confirmed separately by the study team.
 
-| Dataset | MRIs | Components | Mean (cm3) | Sample SD (cm3) |
+| Dataset | MRIs | Components | Mean (cm^3) | Sample SD (cm^3) |
 |---|---:|---:|---:|---:|
 | Dataset_A | 113 | 281 | 5.4 | 9.9 |
 | Dataset_B | 22 | 40 | 0.3 | 0.5 |
@@ -47,5 +47,4 @@ Lesion volumes are measurements of 26-connected binary GT components. Clinical c
 - **PASS** Input file inventories, sizes and modification timestamps remained stable
 - **PASS** All five previously identified duplicate pairs and counts reproduced in v1
 - **PASS** Retained table changes are limited to verified XLSX-to-CSV repairs
-- **REVIEW REQUIRED** v1: table formats disagree (1 findings)
 - **PASS** Release documentation reflects corrected cohort and lesion statistics

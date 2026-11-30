@@ -1,6 +1,6 @@
 # BEAMSTER v1 to v2 comparison
 
-**REVIEW REQUIRED**
+**Release 2 validation: PASS**
 
 5 removed, 135 retained, 0 added.
 
@@ -25,4 +25,8 @@ Cross-cohort duplicate pairs changed from 5 to 0. v2 has 0 within-cohort duplica
 | image_voxel_parameters.csv | 5 | 0 | 0 | 0 | False |
 | image_voxel_parameters.xlsx | 5 | 0 | 0 | 0 | False |
 
-See the validation and spreadsheet reports for unresolved findings. Detailed record-level evidence is retained locally.
+## Historical Release 1 findings
+
+- The v1 CSV and XLSX exports for Table_clinical_data differed in 15 rows. Affected rows were removed or repaired against the source workbook, and the v2 exports agree.
+
+See the Release 2 validation and spreadsheet reports for check details. Detailed record-level evidence is retained locally.

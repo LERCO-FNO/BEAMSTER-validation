@@ -4,12 +4,27 @@ from pathlib import Path
 
 from .comparison import KNOWN
 
-PASS, FAIL, REVIEW = "PASS", "FAIL", "REVIEW REQUIRED"
+PASS, FAIL, REVIEW, NOT_RUN = "PASS", "FAIL", "REVIEW REQUIRED", "NOT RUN"
 
 
 def duplicate_pairs(release, cross):
     return [(p["a"], p["b"]) for p in release["duplicates"]
             if p["pair_duplicate"] and p["cross_cohort"] == cross]
+
+
+def resolved_v1_table_issue(issue, current, delta):
+    """Keep a verified source-only spreadsheet discrepancy as historical evidence."""
+    if (issue["kind"] != "table_formats_disagree" or issue.get("severity") != "review"
+            or issue.get("header_changed") is not False or not issue.get("identifiers")):
+        return False
+    csv_name = f"{issue['item']}.csv"
+    csv_table = current["tables"].get(csv_name)
+    xlsx_table = current["tables"].get(f"{issue['item']}.xlsx")
+    if not csv_table or not xlsx_table or csv_table["header"] != xlsx_table["header"]:
+        return False
+    changes = delta["tables"].get(csv_name, {})
+    accounted_for = set(delta["removed"]) | set(changes.get("verified_export_repairs", []))
+    return csv_table["rows"] == xlsx_table["rows"] and set(issue["identifiers"]) <= accounted_for
 
 
 def report(output, current, previous, delta, assume_mm):
@@ -20,8 +35,11 @@ def report(output, current, previous, delta, assume_mm):
     a, b, combined = stats
     checks = {}
 
-    def check(name, condition):
-        checks[name] = REVIEW if condition is None else PASS if condition else FAIL
+    def check(name, condition, *, requires_v1=False):
+        if requires_v1 and delta is None:
+            checks[name] = NOT_RUN
+        else:
+            checks[name] = REVIEW if condition is None else PASS if condition else FAIL
 
     check("Dataset A has 113 MRI examinations", a["examinations"] == 113)
     check("Dataset B has 22 MRI examinations", b["examinations"] == 22)
@@ -29,18 +47,18 @@ def report(output, current, previous, delta, assume_mm):
     check("Every examination has a readable MRI and GT", bool(files) and
           all(set(roles) == {"mri", "gt"} for roles in files.values()))
     check("Exactly the five expected Dataset B records were removed",
-          delta and set(delta["removed"]) == {b for _, b in KNOWN} and not delta["added"])
+          delta and set(delta["removed"]) == {b for _, b in KNOWN} and not delta["added"], requires_v1=True)
     check("All 113 original Dataset A entries remain",
-          delta and sum(key.startswith("Dataset_A") for key in delta["retained"]) == 113)
+          delta and sum(key.startswith("Dataset_A") for key in delta["retained"]) == 113, requires_v1=True)
     check("No cross-cohort duplicate MRI/GT pairs remain", not duplicate_pairs(current, True))
     check("No within-cohort duplicate MRI/GT pairs remain", not duplicate_pairs(current, False))
     check("No MRI voxel changes among retained examinations",
-          delta and all(f.get("voxel_equal") for f in delta["files"] if f["role"] == "mri"))
+          delta and all(f.get("voxel_equal") for f in delta["files"] if f["role"] == "mri"), requires_v1=True)
     check("No GT voxel changes among retained examinations",
-          delta and all(f.get("voxel_equal") for f in delta["files"] if f["role"] == "gt"))
+          delta and all(f.get("voxel_equal") for f in delta["files"] if f["role"] == "gt"), requires_v1=True)
     check("No retained NIfTI header or geometry changes", None if delta is None else
           all(not f.get("header_changes") and not f.get("interpretation_fields_changed")
-              for f in delta["files"]))
+              for f in delta["files"]), requires_v1=True)
     check("All MRI/GT pairs have valid spatial geometry",
           bool(files) and all(set(roles) == {"mri", "gt"} for roles in files.values()) and not any(
               i["kind"] in {"invalid_image", "pair_geometry"} for i in current["issues"]))
@@ -81,11 +99,21 @@ def report(output, current, previous, delta, assume_mm):
             and not x["added"] and x["header_equal"]
             and (name == "README.txt" or x["removed"] == delta["removed"])
             for name, x in delta["tables"].items()))
+    historical_findings = []
     for label, release in (("v2", current), ("v1", previous)):
         if release is None:
             continue
-        for kind in sorted({i["kind"] for i in release["issues"]}):
-            matching = [i for i in release["issues"] if i["kind"] == kind]
+        active = []
+        for issue in release["issues"]:
+            if label == "v1" and resolved_v1_table_issue(issue, current, delta):
+                historical_findings.append(dict(
+                    release=label, kind=issue["kind"], table=issue["item"],
+                    affected_rows=len(issue["identifiers"]), disposition="resolved_in_v2",
+                ))
+            else:
+                active.append(issue)
+        for kind in sorted({i["kind"] for i in active}):
+            matching = [i for i in active if i["kind"] == kind]
             check(f"{label}: {kind.replace('_', ' ')} ({len(matching)} findings)",
                   None if all(i.get("severity") == "review" for i in matching) else False)
     readme = current["tables"].get("README.txt")
@@ -104,9 +132,10 @@ def report(output, current, previous, delta, assume_mm):
     write_json(output / "BEAMSTER_v2_checks.json", dict(overall=overall, checks=checks))
     lines = ["# BEAMSTER v2 validation summary", "", f"**{overall}**", "",
              f"{totals[PASS]} passed, {totals[FAIL]} failed, {totals[REVIEW]} required review.",
+             *([f"{totals[NOT_RUN]} checks require a v1 input and were not run."] if totals[NOT_RUN] else []),
              "Examination counts do not establish unique-patient counts.",
              "Lesion volumes are measurements of 26-connected binary GT components. Clinical correspondence was confirmed separately by the study team.", "",
-             "| Dataset | MRIs | Components | Mean (cm3) | Sample SD (cm3) |",
+             "| Dataset | MRIs | Components | Mean (cm^3) | Sample SD (cm^3) |",
              "|---|---:|---:|---:|---:|"]
     for row in stats:
         lines.append(f"| {row['dataset']} | {row['examinations']} | {row['lesions']} | {row['mean_1dp']} | {row['sample_sd_1dp']} |")
@@ -123,12 +152,12 @@ def report(output, current, previous, delta, assume_mm):
     lines.extend(f"- **{status}** {name}" for name, status in checks.items())
     (output / "BEAMSTER_v2_validation_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if delta:
-        comparison_report(output, current, previous, delta, overall)
+        comparison_report(output, current, previous, delta, overall, historical_findings)
     print(f"{overall}: {totals[PASS]} passed, {totals[FAIL]} failed, {totals[REVIEW]} require review.", flush=True)
     return {PASS: 0, FAIL: 1, REVIEW: 2}[overall]
 
 
-def comparison_report(output, current, previous, delta, overall):
+def comparison_report(output, current, previous, delta, overall, historical_findings):
     from .cli import write_json
 
     cohort_rows = []
@@ -152,9 +181,10 @@ def comparison_report(output, current, previous, delta, overall):
                   retained=len(delta["retained"]), files=file_summary, tables=table_summary,
                   v1_cross_duplicate_pairs=len(duplicate_pairs(previous, True)),
                   v2_cross_duplicate_pairs=len(duplicate_pairs(current, True)),
-                  v2_within_duplicate_pairs=len(duplicate_pairs(current, False)))
+                  v2_within_duplicate_pairs=len(duplicate_pairs(current, False)),
+                  historical_findings=historical_findings)
     write_json(output / "BEAMSTER_v1_v2_comparison.json", result)
-    lines = ["# BEAMSTER v1 to v2 comparison", "", f"**{overall}**", "",
+    lines = ["# BEAMSTER v1 to v2 comparison", "", f"**Release 2 validation: {overall}**", "",
              f"{result['removed']} removed, {result['retained']} retained, {result['added']} added.", "",
              "| Dataset | v1 MRI | v2 MRI | v1 components | v2 components |",
              "|---|---:|---:|---:|---:|"]
@@ -170,5 +200,12 @@ def comparison_report(output, current, previous, delta, overall):
                   "|---|---:|---:|---:|---:|---|"])
     lines.extend(f"| {k} | {v['removed']} | {v['added']} | {v['retained_rows_changed']} | {v['verified_export_repairs']} | {v['file_equal']} |"
                  for k, v in table_summary.items())
-    lines.extend(["", "See the validation and spreadsheet reports for unresolved findings. Detailed record-level evidence is retained locally."])
+    if historical_findings:
+        lines.extend(["", "## Historical Release 1 findings", ""])
+        for finding in historical_findings:
+            lines.append(f"- The v1 CSV and XLSX exports for {finding['table']} differed in "
+                         f"{finding['affected_rows']} rows. Affected rows were removed or repaired "
+                         "against the source workbook, and the v2 exports agree.")
+    lines.extend(["", "See the Release 2 validation and spreadsheet reports for check details. "
+                   "Detailed record-level evidence is retained locally."])
     (output / "BEAMSTER_v1_v2_comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -17,7 +17,7 @@ uv run --locked python -m beamster_validation.cli validate --dataset 'C:\data\BE
 uv run --locked python -m beamster_validation.cli compare --dataset 'C:\data\BEAMSTER-v2' --original 'C:\data\BEAMSTER-v1' --private private_results/comparison/details --public private_results/comparison/aggregate
 ```
 
-Both analysis commands generate the v2 statistics CSV from individual GT component volumes. The comparison also verifies the original inventory and writes aggregate and private comparison reports. The CLI exits with 0 on PASS, 1 on FAIL and 2 when review is required. A v2-only run marks checks that require v1 evidence as REVIEW REQUIRED. Review status does not prevent the CLI from saving the calculated results.
+Both analysis commands generate the v2 statistics CSV from individual GT component volumes. The comparison also verifies the original inventory and writes aggregate and private comparison reports. The CLI exits with 0 on PASS, 1 on FAIL and 2 when review is required. A v2-only run marks checks that require v1 evidence as NOT RUN. The comparison records verified Release 1 spreadsheet discrepancies in a historical section. Every run saves its calculated results.
 
 The project pins Python 3.13.5 and locks dependencies in `uv.lock`. Run `uv sync --locked` from a fresh checkout to recreate `.venv`. Examination-level details belong in the ignored `private_results/` directory. Use a private location for redirected console logs because progress messages include dataset examination codes.
 
@@ -25,7 +25,7 @@ The project pins Python 3.13.5 and locks dependencies in `uv.lock`. Run `uv sync
 
 The workflow pairs the MRI and mask files by examination code and checks their shapes, affines, spacing, orientation, and spatial units. GT is binary with background 0 and foreground 1. SciPy labels 3D 26-connected components using the full 3 x 3 x 3 neighborhood. The connected-components-3d implementation independently verifies voxel memberships. A component may consist of a single foreground voxel.
 
-The absolute determinant of the spatial 3 x 3 affine in millimetres is the voxel volume in mm3. Multiply that volume by the component's voxel count and divide by 1000 to obtain cm3. The mean and sample standard deviation use each component volume once, with `ddof=1` for the SD. NumPy and Python's standard-library statistics provide independent calculations. The combined summary pools individual volumes from both cohorts.
+The absolute determinant of the spatial 3 x 3 affine in millimetres is the voxel volume in mm^3. Multiply that volume by the component's voxel count and divide by 1000 to obtain cm^3. The mean and sample standard deviation use each component volume once, with `ddof=1` for the SD. NumPy and Python's standard-library statistics provide independent calculations. The combined summary pools individual volumes from both cohorts.
 
 Duplicate detection hashes scaled voxel arrays in a canonical representation and checks candidate geometry in stored coordinates. It checks MRI and GT separately and together, so a difference in compression or a header field does not conceal matching voxel content. See [Methodology](docs/methodology.md) for the classification rules and [Reproducibility](docs/reproducibility.md) for execution details.
 
@@ -33,7 +33,7 @@ Components measure connected regions in the provided GT. Touching lesions can me
 
 ## Release 2 results
 
-| Cohort | MRI examinations | Lesions | Mean volume (cm3) | Sample SD (cm3) |
+| Cohort | MRI examinations | Lesions | Mean volume (cm^3) | Sample SD (cm^3) |
 |---|---:|---:|---:|---:|
 | Dataset A | 113 | 281 | 5.4 | 9.9 |
 | Dataset B | 22 | 40 | 0.3 | 0.5 |

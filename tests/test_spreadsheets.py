@@ -51,3 +51,25 @@ def test_compare_recognizes_only_xlsx_verified_marker_repairs():
     delta = compare(release(prior_csv), release(final_csv))["tables"][f"{name}.csv"]
     assert delta["retained_rows_changed"] == ids
     assert delta["verified_export_repairs"] == ids[:1]
+
+
+def test_v1_discrepancy_requires_verified_resolution():
+    from copy import deepcopy
+
+    from beamster_validation.reports import resolved_v1_table_issue
+
+    retained, removed = "Dataset_B_001", "Dataset_B_002"
+    issue = dict(kind="table_formats_disagree", item="Table_clinical_data", severity="review",
+                 identifiers=[retained, removed], header_changed=False)
+    table = dict(header=["Patient ID", "Survival time (days from MRI)"],
+                 rows={retained: ("NaN",)})
+    current = {"tables": {f"Table_clinical_data.{suffix}": deepcopy(table)
+                          for suffix in ("csv", "xlsx")}}
+    delta = dict(removed=[removed],
+                 tables={"Table_clinical_data.csv": {"verified_export_repairs": [retained]}})
+    assert resolved_v1_table_issue(issue, current, delta)
+    assert not resolved_v1_table_issue(dict(issue, severity="fail"), current, delta)
+    assert not resolved_v1_table_issue(dict(issue, header_changed=True), current, delta)
+    assert not resolved_v1_table_issue(issue, current, dict(delta, removed=[]))
+    current["tables"]["Table_clinical_data.csv"]["rows"][retained] = ("",)
+    assert not resolved_v1_table_issue(issue, current, delta)

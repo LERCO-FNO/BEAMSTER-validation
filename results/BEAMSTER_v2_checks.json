@@ -1,5 +1,5 @@
 {
-  "overall": "REVIEW REQUIRED",
+  "overall": "PASS",
   "checks": {
     "Dataset A has 113 MRI examinations": "PASS",
     "Dataset B has 22 MRI examinations": "PASS",
@@ -27,7 +27,6 @@
     "Input file inventories, sizes and modification timestamps remained stable": "PASS",
     "All five previously identified duplicate pairs and counts reproduced in v1": "PASS",
     "Retained table changes are limited to verified XLSX-to-CSV repairs": "PASS",
-    "v1: table formats disagree (1 findings)": "REVIEW REQUIRED",
     "Release documentation reflects corrected cohort and lesion statistics": "PASS"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "overall": "REVIEW REQUIRED",
+  "overall": "PASS",
   "cohorts": [
     {
       "dataset": "Dataset_A",
@@ -86,5 +86,14 @@
   },
   "v1_cross_duplicate_pairs": 5,
   "v2_cross_duplicate_pairs": 0,
-  "v2_within_duplicate_pairs": 0
+  "v2_within_duplicate_pairs": 0,
+  "historical_findings": [
+    {
+      "release": "v1",
+      "kind": "table_formats_disagree",
+      "table": "Table_clinical_data",
+      "affected_rows": 15,
+      "disposition": "resolved_in_v2"
+    }
+  ]
 }
